@@ -1,0 +1,35 @@
+{
+  "phase_step_deg": 89.7,
+  "design": {
+    "center_over_peak": 0.0077,
+    "peak_over_plain_focus": 0.504,
+    "peak_radius_mm": 0.69
+  },
+  "measured_thickness": {
+    "center_over_peak": 0.1589,
+    "peak_over_plain_focus": 0.518,
+    "peak_radius_mm": 0.69
+  },
+  "center_vs_error": {
+    "2%": {
+      "median": 0.024,
+      "p95": 0.052
+    },
+    "5%": {
+      "median": 0.059,
+      "p95": 0.13
+    },
+    "7%": {
+      "median": 0.082,
+      "p95": 0.18
+    },
+    "10%": {
+      "median": 0.115,
+      "p95": 0.255
+    },
+    "20%": {
+      "median": 0.213,
+      "p95": 0.476
+    }
+  }
+}

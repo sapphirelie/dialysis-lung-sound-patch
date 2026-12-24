@@ -1,0 +1,2 @@
+{"name": "patch-sheet", "private": true, "scripts": {"build": "python ../render/export_meshes.py && esbuild sheet.js --bundle --outfile=sheet.bundle.js && node shoot.js"},
+ "dependencies": {"@fontsource/noto-sans-tc": "^5.0.0", "esbuild": "^0.25.0", "three": "^0.170.0"}, "devDependencies": {"playwright": "*"}}

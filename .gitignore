@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+data/*.wav
+data/ref.csv
+node_modules
+*.bundle.js
+cad/render/meshes.json
+cad/render/package-lock.json
+.venv/
