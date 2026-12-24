@@ -66,25 +66,31 @@ def fig_patch():
     fig.savefig(RESULTS / "fig_patch_simulation.png"); plt.close(fig)
 
 
-def fig_vortex():
+def fig_vortex(measured=None, out=RESULTS / "fig_vortex.png"):
+    """measured：可以換成論文實測聲場的截圖（±2.5 mm）；repo 裡的版本不放論文圖。"""
     _, x, plain, ideal, meas = vortex.main()
     from matplotlib.colors import LinearSegmentedColormap
     cm = LinearSegmentedColormap.from_list("b", ["#ffffff", "#84b9f3", "#257de0", "#0e3d7e"])
     fig = plt.figure(figsize=(9.2, 4.6))
+    fig.get_layout_engine().set(rect=(0, 0, .985, 1))
     left, right = fig.subfigures(1, 2, width_ratios=[1, 1.12])
     ax = left.subplots()
     ax.imshow(plt.imread(RESULTS.parent / "cad" / "render" / "lens.png")); ax.axis("off"); title(ax, "a", "透鏡結構（厚度放大 4 倍）")
     axs = right.subplots(2, 2)
-    for ax, p, tag, s in zip(axs.flat, (plain, ideal, meas), "bcd", ("沒有透鏡", "設計厚度", "論文實測厚度")):
-        im = ax.imshow(p / plain.max(), extent=[-2.5, 2.5, -2.5, 2.5], origin="lower", cmap=cm, interpolation="bicubic", vmin=0, vmax=1)
-        ax.set(xlim=(-2, 2), ylim=(-2, 2), xticks=[-2, 0, 2], yticks=[-2, 0, 2], xlabel="mm"); title(ax, tag, s)
+    for ax, p, tag, s in zip(axs.flat, (plain, ideal, meas), "bcd", ("沒有透鏡", "設計厚度", "實際厚度")):
+        if tag == "d" and measured is not None:
+            ax.imshow(measured, extent=[-2.5, 2.5, -2.5, 2.5]); s = "論文實測聲場"
+        else:
+            im = ax.imshow(p / plain.max(), extent=[-2.5, 2.5, -2.5, 2.5], origin="lower", cmap=cm, interpolation="bicubic", vmin=0, vmax=1)
+            s = "模擬：" + s
+        ax.set(xlim=(-2.5, 2.5), ylim=(-2.5, 2.5), xticks=[-2, 0, 2], yticks=[-2, 0, 2], xlabel="mm"); title(ax, tag, s)
     cb = right.colorbar(im, ax=axs[0], shrink=.85, pad=.02); cb.set_label("相對聲壓", fontsize=9); cb.outline.set_visible(False)
     ax, e = axs[1, 1], np.linspace(0, .2, 21)
     v = np.array([np.quantile(vortex.null_ratio(s), [.5, .95]) for s in e])
     ax.fill_between(e * 100, 0, v[:, 1], color="#cce3fd", lw=0); ax.plot(e * 100, v[:, 0], color=BLUE, lw=2)
     ax.text(12.4, .06, "中位數", fontsize=9); ax.text(1.5, .33, "第 95 百分位", fontsize=9)
-    ax.set(xlabel="透鏡厚度誤差 (%)", ylabel="中心殘留聲壓", xlim=(0, 20), ylim=(0, .5)); title(ax, "e", "厚度誤差的影響")
-    fig.savefig(RESULTS / "fig_vortex.png"); plt.close(fig)
+    ax.set(xlabel="透鏡厚度誤差 (%)", ylabel="中心殘留聲壓", xlim=(0, 20), ylim=(0, .5)); title(ax, "e", "模擬：厚度誤差")
+    fig.savefig(out); plt.close(fig)
 
 
 if __name__ == "__main__":
