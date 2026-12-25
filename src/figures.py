@@ -24,18 +24,18 @@ def fig_patch():
         y = coupling.loss_db(f, d * 1e-6)
         ax.plot(f, y, color=c, lw=2)
         ax.annotate(f"{d} μm", (f[-1], y[-1]), xytext=(4, 0), textcoords="offset points", va="center", fontsize=9)
-    ax.set(xscale="log", xlim=(20, 1500), ylim=(-38, 2), xlabel="頻率 (Hz)", ylabel="和完全貼合相比 (dB)")
+    ax.set(xscale="log", xlim=(20, 1500), ylim=(-38, 2), xlabel="頻率 (Hz)", ylabel="相對於完全貼合 (dB)")
     ax.set_xticks([20, 50, 100, 350, 650, 1500], ["20", "50", "100", "350", "650", "1500"]); ax.minorticks_off()
     ax.text(45, -36.5, "心音主要能量", ha="center", fontsize=9); ax.text(477, -36.5, "濕囉音", ha="center", fontsize=9)
-    title(ax, "a", "空氣間隙幾乎只吃掉高頻")
+    title(ax, "a", "空氣間隙主要衰減高頻")
     # (b) 間隙對偵測的影響
     ax, g = axs[0, 1], load("gap_effect")
     gaps = [0, 100, 300, 1000]
     for q, c, lab in ((-20, SEQ[1], "底噪 −20 dB"), (-10, SEQ[2], "底噪 −10 dB"), (0, SEQ[3], "底噪 0 dB")):
         ax.plot(range(4), [100 * g[f"noise{q}"][f"{x}um"]["sensitivity"] for x in gaps], color=c, lw=2, marker="o", ms=6, label=lab)
     ax.set_xticks(range(4), [f"{x} μm\n({g['heart_band_db'][f'{x}um']:.1f} dB)".replace("-", "−").replace("−0.0", "0") if x else "0\n(貼合)" for x in gaps])
-    ax.set(ylim=(0, 75), ylabel="濕囉音偵測敏感度 (%)", xlabel="空氣間隙（括號內：心音頻帶掉多少）")
-    ax.legend(frameon=False, fontsize=9, loc="lower left"); title(ax, "b", "心音聽起來正常，囉音卻已經漏掉")
+    ax.set(ylim=(0, 75), ylabel="濕囉音偵測敏感度 (%)", xlabel="空氣間隙（括號內為心音頻帶的變化）")
+    ax.legend(frameon=False, fontsize=9, loc="lower left"); title(ax, "b", "間隙越大，濕囉音越難偵測")
     # (c) 波形
     ax = axs[1, 0]
     name = hl.names()[16]                                    # 這一口氣 5 個囉音抓到 3 個，和整體敏感度相近
@@ -48,20 +48,20 @@ def fig_patch():
     ev = sc["events"][(sc["events"] >= a) & (sc["events"] < b)]; fd = found[(found >= a) & (found < b)]
     ax.plot((ev - a) / hl.FS, np.full(len(ev), -1.35), "|", color=INK, ms=9, mew=1.6)
     ax.plot((fd - a) / hl.FS, np.full(len(fd), -1.8), "^", color=ORANGE, ms=6)
-    for yy, s in ((2.3, "處理前"), (0, "處理後"), (-1.35, "真正的囉音"), (-1.8, "程式偵測到")):
+    for yy, s in ((2.3, "處理前"), (0, "處理後"), (-1.35, "實際的濕囉音"), (-1.8, "程式的偵測")):
         ax.text(-.03, yy, s, ha="right", va="center", fontsize=9)
     ax.set(yticks=[], xlim=(0, 2), ylim=(-2.15, 3.45), xlabel="時間 (s)"); ax.spines["left"].set_visible(False)
-    title(ax, "c", "背部訊號：處理前與處理後")
+    title(ax, "c", "背部訊號處理前後的比較")
     # (d) 每分鐘偵測數
     ax, h = axs[1, 1], load("heart_lung")
     rng = np.random.default_rng(3)
     for i, m in enumerate(("highpass", "nlms", hl.GATED)):
-        for dx, key, c, lab in ((-.17, "per_min_dry", GREY, "沒有囉音的錄音"), (.17, "per_min_wet", BLUE, "有囉音的錄音")):
+        for dx, key, c, lab in ((-.17, "per_min_dry", GREY, "沒有濕囉音"), (.17, "per_min_wet", BLUE, "有濕囉音")):
             v = np.array(h[m]["hlr20"][key])
             ax.plot(i + dx + rng.uniform(-.08, .08, len(v)), v, "o", color=c, ms=6, mec="white", mew=.8, label=lab if i == 0 else None)
-    ax.set_xticks(range(3), ["單通道\n固定高通", "雙通道\nNLMS", "雙通道\n高通＋NLMS＋把關"])
-    ax.set(ylabel="每分鐘偵測到的囉音數", ylim=(0, 290), xlim=(-.5, 2.5)); ax.legend(frameon=False, fontsize=9, loc="upper right")
-    title(ax, "d", "加上心音把關，兩組才完全分開")
+    ax.set_xticks(range(3), ["單通道\n固定高通", "雙通道\nNLMS", "雙通道\n高通＋NLMS＋閘控"])
+    ax.set(ylabel="每分鐘偵測次數", ylim=(0, 290), xlim=(-.5, 2.5)); ax.legend(frameon=False, fontsize=9, loc="upper right")
+    title(ax, "d", "加入心音閘控後，兩組完全分開")
     fig.get_layout_engine().set(w_pad=.12, h_pad=.12)
     fig.savefig(RESULTS / "fig_patch_simulation.png"); plt.close(fig)
 

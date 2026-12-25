@@ -15,7 +15,7 @@ FS, DUR = 4000, 28
 CRACKLES = {"coarse": (1.5e-3, 10e-3), "fine": (0.7e-3, 5e-3)}
 METHODS = ("raw", "highpass", "nlms", "highpass+nlms")
 GATED = "highpass+nlms+gate"
-RATIOS = (3, 6, 12, 25, 50)                                 # 心音把關的寬嚴，調整集決定
+RATIOS = (3, 6, 12, 25, 50)                                 # 心音閘控的寬嚴，調整集決定
 KS = (4.5, 5, 5.5, 6, 6.5, 7, 8, 9, 10, 12)
 
 
@@ -110,7 +110,7 @@ def process(sc, method, fc=100):
 
 
 def heart_gate(found, sc, ratio=3.0):
-    """第二道把關：偵測點附近，前胸參考通道若同時有高頻能量突起，就當成心音殘留而捨棄。"""
+    """心音閘控：偵測點附近，前胸參考通道若同時有高頻能量突起，就當成心音殘留而捨棄。"""
     r = bp(sc["ref"], 100, 800) ** 2
     r = np.convolve(r, np.ones(80) / 80, "same")
     base, lag = np.median(r), int(.012 * FS)                 # 心音先到前胸，再到背部（約 7–22 ms）
