@@ -55,6 +55,8 @@ def delay(rng, sens, k, m, n=4000, horizon=60):
 
 def main(shifts=200):
     rng, out = np.random.default_rng(0), {"auscultation_LUST": auscultation()}
+    a = out["auscultation_LUST"]                             # LUST 收的是高風險病人；肺積水比例較低時，聽到囉音的可信度會下降
+    out["auscultation_ppv_if_prev_30"] = round(ppv(.30, a["sensitivity"], a["specificity"]), 3)
     out["ppv_90_90"] = {str(p): round(ppv(p), 3) for p in (.44, .0572)}
     rules = {"1/1": (1, 1), "3/5": (3, 5), "4/6": (4, 6)}
     out["false_alarms_per_shift"] = {}

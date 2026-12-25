@@ -43,6 +43,12 @@ def test_crackle_has_the_requested_first_deflection():
         assert abs(first - idw) <= .5 / hl.FS and len(s) == int(np.ceil(tcd * hl.FS))
 
 
+def test_random_crackles_stay_between_fine_and_coarse():
+    rng = np.random.default_rng(0)
+    idw, tcd = np.array([hl.random_shape(rng) for _ in range(500)]).T
+    assert .4e-3 < idw.min() and idw.max() < 1.75e-3 and 2.8e-3 < tcd.min() and tcd.max() < 11.6e-3
+
+
 def test_score_counts():
     ev = np.array([1000, 5000, 9000])
     assert hl.score(np.array([1016, 5010, 20000]), ev).tolist() == [2, 1, 1]

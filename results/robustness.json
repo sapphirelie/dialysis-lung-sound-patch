@@ -1,0 +1,76 @@
+{
+  "dry_per_min": {
+    "median": 6.4,
+    "max": 17.1
+  },
+  "baseline": {
+    "sensitivity": 0.535,
+    "ppv": 0.819,
+    "f1": 0.647,
+    "tp": 231,
+    "fp": 51,
+    "fn": 201,
+    "true_per_min": 57.9,
+    "per_min_median": 38.6,
+    "per_min_min": 23.6,
+    "auc_recording": 1.0
+  },
+  "varied_shape": {
+    "sensitivity": 0.458,
+    "ppv": 0.774,
+    "f1": 0.576,
+    "tp": 192,
+    "fp": 56,
+    "fn": 227,
+    "true_per_min": 56.1,
+    "per_min_median": 32.1,
+    "per_min_min": 21.4,
+    "auc_recording": 1.0
+  },
+  "weaker_6dB": {
+    "sensitivity": 0.132,
+    "ppv": 0.509,
+    "f1": 0.21,
+    "tp": 57,
+    "fp": 55,
+    "fn": 375,
+    "true_per_min": 57.9,
+    "per_min_median": 13.9,
+    "per_min_min": 6.4,
+    "auc_recording": 0.854
+  },
+  "sparse_1to2": {
+    "sensitivity": 0.571,
+    "ppv": 0.587,
+    "f1": 0.579,
+    "tp": 88,
+    "fp": 62,
+    "fn": 66,
+    "true_per_min": 20.6,
+    "per_min_median": 19.3,
+    "per_min_min": 12.9,
+    "auc_recording": 0.953
+  },
+  "all_three": {
+    "sensitivity": 0.103,
+    "ppv": 0.211,
+    "f1": 0.138,
+    "tp": 16,
+    "fp": 60,
+    "fn": 140,
+    "true_per_min": 20.9,
+    "per_min_median": 10.7,
+    "per_min_min": 2.1,
+    "auc_recording": 0.643
+  },
+  "baseline_ci95": {
+    "ppv": [
+      0.768,
+      0.873
+    ],
+    "sensitivity": [
+      0.487,
+      0.588
+    ]
+  }
+}

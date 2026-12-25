@@ -3,6 +3,6 @@ import subprocess, sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-for script in ("coupling", "vortex", "alarm", "heart_lung", "gap_effect", "figures"):
+for script in ("coupling", "vortex", "alarm", "heart_lung", "robustness", "gap_effect", "figures"):
     print("==", script, flush=True)
     subprocess.run([sys.executable, f"{script}.py"], cwd=HERE, check=True)

@@ -24,11 +24,17 @@ def bp(x, lo, hi, order=4):
 
 
 def crackle(kind):
-    """s(t)=sin(4π t^α)，t∈[0,1]：剛好兩個週期；α 由 IDW/2CD 決定。"""
-    idw, tcd = CRACKLES[kind]
+    """s(t)=sin(4π t^α)，t∈[0,1]：剛好兩個週期；α 由 IDW/2CD 決定。kind 也可以直接給 (IDW, 2CD)。"""
+    idw, tcd = kind if isinstance(kind, tuple) else CRACKLES[kind]
     a = np.log(.25) / np.log(idw / tcd)
     t = np.arange(0, tcd, 1 / FS) / tcd
     return np.sin(4 * np.pi * t ** a) * np.minimum(1, 4 * (1 - t))
+
+
+def random_shape(rng):
+    """介於細、粗囉音之間的隨機寬度：IDW 約 0.5–1.5 ms、2CD 約 3.3–10 ms，各再加 ±15%。"""
+    m = rng.uniform()
+    return float((.5 + m) * rng.uniform(.85, 1.15) * 1e-3), float((3.3 + 6.7 * m) * rng.uniform(.85, 1.15) * 1e-3)
 
 
 def load_heart(name):
@@ -43,9 +49,11 @@ def smooth(rng, n, hz):
     return x / np.abs(x).max()
 
 
-def scene(name, seed, hlr_db=10.0, crackle_db=12.0, leak=0.05, ref_noise_db=-40.0, motion=False, wet=True, gap_um=0, sensor_noise_db=-20.0):
+def scene(name, seed, hlr_db=10.0, crackle_db=12.0, leak=0.05, ref_noise_db=-40.0, motion=False, wet=True, gap_um=0, sensor_noise_db=-20.0,
+          varied=False, per_breath=(3, 7)):
     """hlr_db：心音比呼吸音大幾 dB；crackle_db：囉音峰值比呼吸音 RMS 大幾 dB；leak：肺音漏進前胸參考通道的比例；
-    sensor_noise_db：背部感測器與電路的底噪，以呼吸音 RMS 為 0 dB。"""
+    sensor_noise_db：背部感測器與電路的底噪，以呼吸音 RMS 為 0 dB。
+    varied：每個囉音的寬度都隨機（不再和偵測樣板相同）；per_breath：每次吸氣的囉音數範圍 [低, 高)。"""
     rng, n = np.random.default_rng(seed), DUR * FS
     heart, t = load_heart(name), np.arange(n) / FS
     phase = (t / 4.0) % 1                                    # 每分鐘 15 次呼吸
@@ -54,11 +62,11 @@ def scene(name, seed, hlr_db=10.0, crackle_db=12.0, leak=0.05, ref_noise_db=-40.
     lung /= np.sqrt(np.mean(lung ** 2))
     events, ck = [], np.zeros(n)
     for b in range(int(DUR // 4) if wet else 0):                           # 每次吸氣中後段 3–6 個囉音；wet=False 則完全沒有
-        for u in np.sort(rng.uniform(.18, .38, rng.integers(3, 7))):
+        for u in np.sort(rng.uniform(.18, .38, rng.integers(*per_breath))):
             i = int((b + u) * 4 * FS)
             if events and i - events[-1] < .04 * FS:
                 continue
-            w = crackle(rng.choice(["coarse", "fine"])) * 10 ** ((crackle_db + rng.uniform(-3, 3)) / 20)
+            w = crackle(random_shape(rng) if varied else rng.choice(["coarse", "fine"])) * 10 ** ((crackle_db + rng.uniform(-3, 3)) / 20)
             ck[i:i + len(w)] += w
             events.append(i)
     # 心臟→背部的傳遞路徑：延遲、低通、隨呼吸變動 ±20%
