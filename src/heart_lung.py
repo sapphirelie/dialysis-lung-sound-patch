@@ -50,10 +50,11 @@ def smooth(rng, n, hz):
 
 
 def scene(name, seed, hlr_db=10.0, crackle_db=12.0, leak=0.05, ref_noise_db=-40.0, motion=False, wet=True, gap_um=0, sensor_noise_db=-20.0,
-          varied=False, per_breath=(3, 7)):
+          varied=False, per_breath=(3, 7), moving_path=False):
     """hlr_db：心音比呼吸音大幾 dB；crackle_db：囉音峰值比呼吸音 RMS 大幾 dB；leak：肺音漏進前胸參考通道的比例；
     sensor_noise_db：背部感測器與電路的底噪，以呼吸音 RMS 為 0 dB。
-    varied：每個囉音的寬度都隨機（不再和偵測樣板相同）；per_breath：每次吸氣的囉音數範圍 [低, 高)。"""
+    varied：每個囉音的寬度都隨機（不再和偵測樣板相同）；per_breath：每次吸氣的囉音數範圍 [低, 高)；
+    moving_path：心臟到背部的濾波路徑隨呼吸在兩組係數之間來回變化，而不是只有音量變化。"""
     rng, n = np.random.default_rng(seed), DUR * FS
     heart, t = load_heart(name), np.arange(n) / FS
     phase = (t / 4.0) % 1                                    # 每分鐘 15 次呼吸
@@ -72,7 +73,13 @@ def scene(name, seed, hlr_db=10.0, crackle_db=12.0, leak=0.05, ref_noise_db=-40.
     # 心臟→背部的傳遞路徑：延遲、低通、隨呼吸變動 ±20%
     path = np.zeros(120)
     path[[28, 40, 63, 90]] = [1, -.45, .25, -.12]
-    late = sosfilt(butter(1, 250, fs=FS, output="sos"), np.convolve(heart, path)[:n])
+    late = np.convolve(heart, path)[:n]
+    if moving_path:
+        other = np.zeros(120)
+        other[[32, 47, 70, 98]] = [.8, .5, -.3, .2]
+        mix = .5 + .5 * np.sin(2 * np.pi * t / 4.0)
+        late = (1 - mix) * late + mix * np.convolve(heart, other)[:n]
+    late = sosfilt(butter(1, 250, fs=FS, output="sos"), late)
     late *= (1 + .2 * np.sin(2 * np.pi * t / 4.0)) * (1 + .1 * smooth(rng, n, .3))
     late *= 10 ** (hlr_db / 20) / np.sqrt(np.mean(late ** 2))
     body = lung + ck + late                                  # 到達皮膚表面的聲音
@@ -218,6 +225,7 @@ def main(workers=4):
             dry = np.array([c[m, p][1] for (n, _, hh, kd), _, c in res if kd == "dry" and hh == h]) / minutes
             auc = np.mean([(a > b) + .5 * (a == b) for a in wet for b in dry])
             out[m][f"hlr{h}"] = dict(snr_db=round(snr.mean(), 1), snr_sd=round(snr.std(ddof=1), 1), **summary(total((m, p), test, hlr=(h,))),
+                                     ppv_with_dry=round(float(total((m, p), test, hlr=(h,))[0] / max(1, total((m, p), test, hlr=(h,))[:2].sum() + total((m, p), test, "dry", (h,))[1])), 3),
                                      per_min_wet=np.round(wet, 1).tolist(), per_min_dry=np.round(dry, 1).tolist(), auc_recording=round(auc, 3))
     p = out[GATED]["parameter"]
     out["motion"] = {"no_imu": summary(total((GATED, p), test, "motion")), "imu_gate": summary(total(("imu", p), test, "motion"))}

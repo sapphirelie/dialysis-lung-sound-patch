@@ -38,7 +38,7 @@ def fig_patch():
     ax.legend(frameon=False, fontsize=9, loc="lower left"); title(ax, "b", "間隙越大，濕囉音越難偵測")
     # (c) 波形
     ax = axs[1, 0]
-    name = hl.names()[16]                                    # 這一口氣 5 個囉音抓到 3 個，和整體敏感度相近
+    name = hl.names()[16]                                    # 這一口氣 5 個囉音抓到 4 個
     sc = hl.scene(name, 16, hlr_db=20)
     k, r = load("heart_lung")[hl.GATED]["parameter"]
     y = hl.process(sc, "highpass+nlms"); found = hl.heart_gate(hl.detect(y, k), sc, r)
@@ -51,16 +51,16 @@ def fig_patch():
     for yy, s in ((2.3, "處理前"), (0, "處理後"), (-1.35, "實際的濕囉音"), (-1.8, "程式的偵測")):
         ax.text(-.03, yy, s, ha="right", va="center", fontsize=9)
     ax.set(yticks=[], xlim=(0, 2), ylim=(-2.15, 3.45), xlabel="時間 (s)"); ax.spines["left"].set_visible(False)
-    title(ax, "c", "背部訊號處理前後的比較")
+    title(ax, "c", "背部訊號處理前後的比較（各自縮放）")
     # (d) 每分鐘偵測數
     ax, h = axs[1, 1], load("heart_lung")
     rng = np.random.default_rng(3)
-    for i, m in enumerate(("highpass", "nlms", hl.GATED)):
+    for i, m in enumerate(("highpass", "nlms", "highpass+nlms", hl.GATED)):
         for dx, key, c, lab in ((-.17, "per_min_dry", GREY, "沒有濕囉音"), (.17, "per_min_wet", BLUE, "有濕囉音")):
             v = np.array(h[m]["hlr20"][key])
             ax.plot(i + dx + rng.uniform(-.08, .08, len(v)), v, "o", color=c, ms=6, mec="white", mew=.8, label=lab if i == 0 else None)
-    ax.set_xticks(range(3), ["單通道\n固定高通", "雙通道\nNLMS", "雙通道\n高通＋NLMS＋閘控"])
-    ax.set(ylabel="每分鐘偵測次數", ylim=(0, 290), xlim=(-.5, 2.5)); ax.legend(frameon=False, fontsize=9, loc="upper right")
+    ax.set_xticks(range(4), ["單通道\n固定高通", "雙通道\nNLMS", "雙通道\n高通＋NLMS", "再加上\n心音閘控"])
+    ax.set(ylabel="每分鐘偵測次數", ylim=(0, 300), xlim=(-.5, 3.5)); ax.legend(frameon=False, fontsize=9, loc="upper right")
     title(ax, "d", "加入心音閘控後，兩組完全分開")
     fig.get_layout_engine().set(w_pad=.12, h_pad=.12)
     fig.savefig(RESULTS / "fig_patch_simulation.png"); plt.close(fig)
@@ -89,7 +89,7 @@ def fig_vortex(measured=None, out=RESULTS / "fig_vortex.png"):
     v = np.array([np.quantile(vortex.null_ratio(s), [.5, .95]) for s in e])
     ax.fill_between(e * 100, 0, v[:, 1], color="#cce3fd", lw=0); ax.plot(e * 100, v[:, 0], color=BLUE, lw=2)
     ax.text(12.4, .06, "中位數", fontsize=9); ax.text(1.5, .33, "第 95 百分位", fontsize=9)
-    ax.set(xlabel="透鏡厚度誤差 (%)", ylabel="中心殘留聲壓", xlim=(0, 20), ylim=(0, .5)); title(ax, "e", "模擬：厚度誤差")
+    ax.set(xlabel="透鏡厚度誤差 (%)", ylabel="中心聲壓（無透鏡焦點＝1）", xlim=(0, 20), ylim=(0, .5)); title(ax, "e", "模擬：厚度誤差")
     fig.savefig(out); plt.close(fig)
 
 

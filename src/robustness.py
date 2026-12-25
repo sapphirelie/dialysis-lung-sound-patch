@@ -14,6 +14,7 @@ CASES = {
     "baseline": {},
     "varied_shape": dict(varied=True),                       # 囉音寬度隨機，不再和樣板相同
     "weaker_6dB": dict(crackle_db=6.0),                      # 囉音小聲一半
+    "moving_path": dict(moving_path=True),                   # 心音到背部的路徑隨呼吸改變
     "sparse_1to2": dict(per_breath=(1, 3)),                  # 每次吸氣只有 1–2 個
     "all_three": dict(varied=True, crackle_db=6.0, per_breath=(1, 3)),
     "dry": dict(wet=False),

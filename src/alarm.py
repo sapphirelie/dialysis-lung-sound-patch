@@ -45,12 +45,12 @@ def alarms(x, k, m, refractory=15):
 
 
 def delay(rng, sens, k, m, n=4000, horizon=60):
-    """真的異常開始後，中位數幾分鐘會響。"""
+    """真的異常開始後，幾分鐘會響（中位數、平均）。"""
     x = rng.random((n, horizon)) < sens
     c = np.cumsum(np.pad(x, ((0, 0), (m, 0))).astype(int), axis=1)
     hit = c[:, m:] - c[:, :-m] >= k
     first = np.where(hit.any(1), hit.argmax(1) + 1, np.inf)
-    return float(np.median(first)), float(np.mean(first <= 10))
+    return float(np.median(first)), round(float(np.mean(first[np.isfinite(first)])), 1), float(np.mean(first <= 10))
 
 
 def main(shifts=200):
@@ -64,7 +64,7 @@ def main(shifts=200):
         for rho in (0.0, 0.5):
             x = errors(rng, (BEDS * shifts, MINUTES), 1 - spec, rho)
             out["false_alarms_per_shift"][f"spec={spec},rho={rho}"] = {n: round(alarms(x, *r).sum() / shifts, 1) for n, r in rules.items()}
-    out["delay_sens0.8"] = {n: dict(zip(("median_min", "within_10min"), delay(rng, .8, *r))) for n, r in rules.items()}
+    out["delay_sens0.8"] = {n: dict(zip(("median_min", "mean_min", "within_10min"), delay(rng, .8, *r))) for n, r in rules.items()}
     save_json("alarm", out)
     return out
 

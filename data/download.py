@@ -2,8 +2,10 @@
 from pathlib import Path
 from urllib.request import urlopen
 
-IDS = """a0007 a0009 a0011 a0012 a0016 a0019 a0025 a0027 a0028 a0029 a0032 a0035 a0038 a0049 a0050 a0053
-a0055 a0068 a0069 a0070 a0071 a0080 a0081 a0085""".split()
+# 每位受試者有好幾段相鄰的錄音（不同聽診位置）。原始檔名 C＿S＿ 是「光碟、軌號」，
+# 這裡依檔名順序挑選，長度要超過 28.5 秒，同一張光碟的軌號至少相隔 5，避免同一個人同時出現在調整集和測試集。
+IDS = """a0007 a0009 a0012 a0016 a0019 a0025 a0029 a0032 a0035 a0038 a0049 a0050
+a0068 a0069 a0080 a0086 a0088 a0093 a0105 a0127 a0129 a0227 a0285 a0294""".split()
 BASE = "https://physionet-open.s3.amazonaws.com/challenge-2016/1.0.0/training-a/"
 
 if __name__ == "__main__":
