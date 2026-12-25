@@ -72,5 +72,5 @@ o += hd(-P.pad_d / 2, P.pad_d / 2, Y + 46, Z.pad - .3, '⌀16.4') + hd(-23, 23, 
   const x = px(-R) - 26; o += `<path d="M${px(-R) - 4} ${py(top)}H${x - 6}" stroke="#7b8794" stroke-width=.8 /><path d="M${x} ${py(top)}V${Y}" stroke="${INK}" marker-start="url(#a)" marker-end="url(#a)"/>` + text(x - 8, (py(top) + Y) / 2 + 6, '9', 16, 400, 'end'); }
 o += text(666, 728, '模型估算重量約 8 g，零件干涉檢查 0 mm³。', 15.5, 400, 'start', SUB) + text(666, 752, '前胸、背部各貼一片，結構相同。', 15.5, 400, 'start', SUB);
 
-o += `<rect x=8 y=8 width=${W - 16} height=${H - 16} fill=none stroke="${INK}" stroke-width=1.6 /><path d="M8 ${H - 52}H${W - 8}" stroke="${INK}" stroke-width=1.2 />` + text(26, H - 23, '透析中連續肺音監測貼片', 18, 700) + text(W - 26, H - 23, '概念設計，尚未製作實體；STEP 檔可用 Creo 開啟', 15, 400, 'end', SUB);
+o += `<rect x=8 y=8 width=${W - 16} height=${H - 16} fill=none stroke="${INK}" stroke-width=1.6 /><path d="M8 ${H - 52}H${W - 8}" stroke="${INK}" stroke-width=1.2 />` + text(26, H - 23, '透析中連續肺音監測貼片', 18, 700) + text(W - 26, H - 23, '概念設計，尚未製作實體，STEP 檔可用 Creo 開啟', 15, 400, 'end', SUB);
 const svg = document.getElementById('s'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = o; document.title = 'ok';

@@ -30,5 +30,5 @@ o += text(dx, 46, '決策', 18, 700);
 o += box(dx, 70, dw, 76, '透析機參數', '超過濾率、血壓、血流速', B) + box(dx, 190, dw, 62, '時間對齊', '兩種資料都是每分鐘 1 筆', B) + box(dx, 296, dw, 62, '心衰竭風險模型', '朱原嘉博士團隊的架構', B) + box(dx, 402, dw, 62, '警報規則', '5 分鐘內有 3 次異常才響', G) + box(dx, 508, dw, 62, '護理師到床邊確認', '肺部超音波、調整脫水', O);
 o += arrow(`M${dx + dw / 2} 146V188`) + arrow(`M${dx + dw / 2} 252V294`) + arrow(`M${dx + dw / 2} 358V400`) + arrow(`M${dx + dw / 2} 464V506`) + arrow('M710 469H756V221H798');
 o += `<path d="M296 26V584M775 26V584" stroke="#d7dde3"/>`;
-o += `<rect x=330 y=548 width=18 height=14 fill="${G[0]}" stroke="${G[1]}"/>` + text(356, 561, '本專題新增、用來減少假警報的步驟', 15, 400, 'start', SUB);
+o += `<rect x=330 y=548 width=18 height=14 fill="${G[0]}" stroke="${G[1]}"/>` + text(356, 561, '本報告新增，用來減少假警報的步驟', 15, 400, 'start', SUB);
 const svg = document.getElementById('s'); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.innerHTML = o; document.title = 'ok';
